@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyJobAssistant</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --primary: #4f46e5;
+        --primary-dark: #312e81;
+        --secondary: #0f766e;
+        --surface: #ffffff;
+        --surface-muted: #f8fafc;
+        --text: #111827;
+        --muted: #64748b;
+        --border: #e2e8f0;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        margin: 0;
+        background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #eff6ff 100%);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 48px 24px;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 20px 55px rgba(15, 23, 42, 0.12);
+        padding: 32px;
+        backdrop-filter: blur(10px);
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 8px 0 8px;
+        font-size: 2rem;
+        color: var(--primary-dark);
+      }
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        max-width: 680px;
+        line-height: 1.6;
+      }
+      .pill {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #dbeafe, #e0e7ff);
+        color: #3730a3;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      button,
+      input[type="file"] {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: var(--primary);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+      }
+      button.secondary {
+        background: var(--secondary);
+      }
+      .upload-box {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        background: var(--surface-muted);
+      }
+      .upload-box input[type="file"] {
+        background: transparent;
+        color: var(--text);
+        border: none;
+        padding: 0;
+        cursor: pointer;
+      }
+      #result {
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f8fafc, #eef2ff);
+        border: 1px solid var(--border);
+        line-height: 1.6;
+        color: var(--text);
+      }
+      .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .chip {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #075985;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <div class="hero">
+          <div>
+            <span class="pill">AI Career Assistant</span>
+            <h1>MyJobAssistant</h1>
+            <p class="subtitle">Upload your resume, validate the service, and discover a polished experience for career-guidance and job-fit insights.</p>
+          </div>
+          <div class="status-row">
+            <span class="chip">FastAPI</span>
+            <span class="chip">RAG Ready</span>
+            <span class="chip">Modern UI</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button onclick="checkHealth()">Check Health</button>
+          <button class="secondary" onclick="loadDashboard()">Load Dashboard</button>
+        </div>
+
+        <div class="upload-box">
+          <h3>Upload Resume</h3>
+          <input id="resumeFile" type="file" accept=".pdf,.docx" />
+          <button onclick="uploadResume()">Upload Resume</button>
+        </div>
+
+        <div id="result">Waiting for action...</div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = window.location.port === '8000' ? '' : 'http://127.0.0.1:8000';
+
+      function renderResult(title, message) {
+        document.getElementById('result').innerHTML = `<strong>${title}</strong><br>${message}`;
+      }
+
+      async function checkHealth() {
+        try {
+          const response = await fetch(`${API_BASE}/api/v1/health`);
+          const data = await response.json();
+          renderResult('Service Status', `<strong>${data.status}</strong><br>Application: ${data.application}`);
+        } catch (error) {
+          renderResult('Connection Error', 'The backend is not reachable. Please start the API server first.');
+        }
+      }
+
+      async function loadDashboard() {
+        try {
+          const response = await fetch(`${API_BASE}/api/v1/health`);
+          const data = await response.json();
+          renderResult('Dashboard Ready', `The service is <strong>${data.status}</strong> and ready for resume analysis.`);
+        } catch (error) {
+          renderResult('Dashboard Error', 'Unable to load dashboard data from the backend.');
+        }
+      }
+
+      async function uploadResume() {
+        const fileInput = document.getElementById('resumeFile');
+        const file = fileInput.files[0];
+        if (!file) {
+          renderResult('Upload Required', 'Please choose a resume file first.');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+          const response = await fetch(`${API_BASE}/api/v1/resume/upload`, {
+            method: 'POST',
+            body: formData,
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || 'Upload failed.');
+          }
+
+          const analysis = data.analysis || {};
+          renderResult(
+            'Resume Analysis Ready',
+            `<strong>File:</strong> ${data.original_filename}<br><strong>Matched Role:</strong> ${analysis.matched_role || 'N/A'}<br><strong>Summary:</strong> ${analysis.summary || 'No summary available'}<br><strong>Recommendations:</strong><br>${(analysis.recommendations || []).join('<br>')}`
+          );
+        } catch (error) {
+          renderResult('Upload Failed', error.message || 'The resume could not be uploaded. Please verify the backend is running.');
+        }
+      }
+    </script>
+  </body>
+</html>
